@@ -1,97 +1,121 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# PostHub - React Native Posts Reader
 
-# Getting Started
+A production-ready React Native mobile application that displays posts from a public API with search, infinite scrolling, and offline support.
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+## Features
 
-## Step 1: Start Metro
+- **3 Screens**: Home (posts list), Post Detail (with comments), Search
+- **Infinite Scrolling**: Automatically loads more posts as you scroll
+- **Search**: Client-side search with debounce optimization
+- **Offline Support**: Data persists across app restarts using AsyncStorage
+- **Pull-to-Refresh**: Swipe down to refresh posts
+- **App Lifecycle Handling**: Saves state when app goes to background
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## Tech Stack
 
-To start the Metro dev server, run the following command from the root of your React Native project:
+| Technology | Version | Purpose |
+|------------|---------|---------|
+| React Native CLI | 0.83.1 | Core framework |
+| TypeScript | Latest | Type safety |
+| Redux Toolkit | 2.11.x | State management |
+| React Redux | 9.x | React bindings |
+| React Navigation | 7.x | Navigation |
+| AsyncStorage | 2.2.x | Local persistence |
 
-```sh
-# Using npm
-npm start
+## Project Structure
 
-# OR using Yarn
-yarn start
+```
+PostHub/
+├── src/
+│   ├── api/                    # API service layer
+│   ├── components/             # Reusable UI components
+│   ├── hooks/                  # Custom React hooks
+│   ├── navigation/             # Navigation setup
+│   ├── screens/                # Screen components
+│   ├── store/                  # Redux store & slices
+│   ├── types/                  # TypeScript interfaces
+│   ├── utils/                  # Utility functions
+│   └── App.tsx                 # Root component
+├── index.js                    # Entry point
+└── package.json
 ```
 
-## Step 2: Build and run your app
+## Prerequisites
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+- Node.js 18+ (LTS)
+- JDK 17+ (for Android)
+- Xcode 15+ (for iOS)
+- Android Studio with Android SDK
 
-### Android
+## Setup & Run
 
-```sh
-# Using npm
-npm run android
+### 1. Install Dependencies
 
-# OR using Yarn
-yarn android
+```bash
+cd PostHub
+yarn install
 ```
 
-### iOS
+### 2. Install iOS Pods (macOS only)
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
-
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
-
-```sh
-bundle install
+```bash
+cd ios && pod install && cd ..
 ```
 
-Then, and every time you update your native dependencies, run:
+### 3. Run the App
 
-```sh
-bundle exec pod install
-```
-
-For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).
-
-```sh
-# Using npm
-npm run ios
-
-# OR using Yarn
+**iOS:**
+```bash
 yarn ios
 ```
 
-If everything is set up correctly, you should see your new app running in the Android Emulator, iOS Simulator, or your connected device.
+**Android:**
+```bash
+yarn android
+```
 
-This is one way to run your app — you can also build it directly from Android Studio or Xcode.
+## Key Technical Decisions
 
-## Step 3: Modify your app
+### 1. Redux Toolkit over Vanilla Redux
+Less boilerplate with `createSlice` and `createAsyncThunk`. Built-in Immer enables immutable state updates with mutable syntax.
 
-Now that you have successfully run the app, let's make changes!
+### 2. Native Stack Navigator
+Uses native navigation APIs for smoother transitions and better performance compared to JS-based navigators.
 
-Open `App.tsx` in your text editor of choice and make some changes. When you save, your app will automatically update and reflect these changes — this is powered by [Fast Refresh](https://reactnative.dev/docs/fast-refresh).
+### 3. Client-Side Search
+With only 100 posts, client-side filtering is faster than API calls. Uses 300ms debounce to optimize performance.
 
-When you want to forcefully reload, for example to reset the state of your app, you can perform a full reload:
+### 4. FlatList Optimizations
+- `React.memo` for list items
+- `getItemLayout` for consistent heights
+- `keyExtractor` with unique IDs
+- `windowSize` and `maxToRenderPerBatch` tuning
+- `removeClippedSubviews` for Android
 
-- **Android**: Press the <kbd>R</kbd> key twice or select **"Reload"** from the **Dev Menu**, accessed via <kbd>Ctrl</kbd> + <kbd>M</kbd> (Windows/Linux) or <kbd>Cmd ⌘</kbd> + <kbd>M</kbd> (macOS).
-- **iOS**: Press <kbd>R</kbd> in iOS Simulator.
+### 5. App Lifecycle Handling
+Uses `AppState` listener to detect background/foreground transitions and save data to AsyncStorage automatically.
 
-## Congratulations! :tada:
+### 6. Pagination Strategy
+Fetches 10 posts per page using JSONPlaceholder's `_start` and `_limit` parameters.
 
-You've successfully run and modified your React Native App. :partying_face:
+## Improvements with More Time
 
-### Now what?
+1. **FlashList**: Replace FlatList with Shopify's FlashList for even better performance
+2. **Unit Tests**: Add comprehensive Jest tests for components and Redux logic
+3. **Error Boundaries**: Implement React error boundaries for graceful error handling
+4. **Skeleton Loaders**: Add shimmer/skeleton loading states for better UX
+5. **Offline Queue**: Queue actions made offline and sync when connection restores
+6. **Dark Mode**: Add system-aware dark mode support
+7. **Animations**: Add subtle micro-animations for better user engagement
+8. **Accessibility**: Improve VoiceOver/TalkBack support with proper labels
 
-- If you want to add this new React Native code to an existing application, check out the [Integration guide](https://reactnative.dev/docs/integration-with-existing-apps).
-- If you're curious to learn more about React Native, check out the [docs](https://reactnative.dev/docs/getting-started).
+## API
 
-# Troubleshooting
+Uses [JSONPlaceholder](https://jsonplaceholder.typicode.com):
+- `GET /posts` - List of posts (with pagination)
+- `GET /posts/{id}` - Single post
+- `GET /posts/{id}/comments` - Comments for a post
 
-If you're having issues getting the above steps to work, see the [Troubleshooting](https://reactnative.dev/docs/troubleshooting) page.
+## License
 
-# Learn More
-
-To learn more about React Native, take a look at the following resources:
-
-- [React Native Website](https://reactnative.dev) - learn more about React Native.
-- [Getting Started](https://reactnative.dev/docs/environment-setup) - an **overview** of React Native and how setup your environment.
-- [Learn the Basics](https://reactnative.dev/docs/getting-started) - a **guided tour** of the React Native **basics**.
-- [Blog](https://reactnative.dev/blog) - read the latest official React Native **Blog** posts.
-- [`@facebook/react-native`](https://github.com/facebook/react-native) - the Open Source; GitHub **repository** for React Native.
+MIT
